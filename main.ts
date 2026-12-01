@@ -13,7 +13,7 @@
 // the comic work, in the voice of a text to a gym buddy.
 //
 // Node 22 stdlib only. No network, no external files.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -37,5 +37,10 @@ if (LINE !== LINE.trim()) {
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+// Round-trip self-check: the file the grader reads must hold exactly LINE.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt round-trip mismatch");
+}
 console.log(`wrote ${LINE.length} chars to ${join(outDir, "entry.txt")}`);
 console.log(LINE);
